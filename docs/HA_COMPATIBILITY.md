@@ -21,7 +21,7 @@ server logs a warning at startup when the live instance falls outside the window
 | **Oldest supported** | **2026.6** |
 | **Newest verified** | **2026.11** |
 | Verified how | `haops_tools_check` → `all_pass`, 16/16 groups, 0 broken tools |
-| Verified on | Singapore HA, 2026-10-12, addon v0.66.0 → certified as v0.66.1; re-confirmed on Singapore **and** Poland at HA 2026.10.2 with v0.66.3, 2026-10-17, at HA 2026.10.3 with v0.66.4, 2026-10-24, at HA 2026.10.4 with v0.66.4, 2026-10-25, and with v0.66.5, 2026-10-26; HA 2026.11.1 (Singapore) and 2026.11.0 (Poland) with v0.66.7, 2026-11-11 |
+| Verified on | Singapore HA, 2026-10-12, addon v0.66.0 → certified as v0.66.1; re-confirmed on Singapore **and** Poland at HA 2026.10.2 with v0.66.3, 2026-10-17, at HA 2026.10.3 with v0.66.4, 2026-10-24, at HA 2026.10.4 with v0.66.4, 2026-10-25, and with v0.66.5, 2026-10-26; HA 2026.11.1 (Singapore) and 2026.11.0 (Poland) with v0.66.7, 2026-11-11; HA 2026.11.3 (Singapore) and 2026.11.1 (Poland) with v0.66.8, 2026-11-24 |
 
 "Newest verified" goes stale by design — HA ships on the first Wednesday of every month. A newer
 HA is **not** a known failure; it means nobody has run the suite yet. The startup warning says
@@ -31,6 +31,7 @@ exactly that.
 
 | ha-ops-mcp | HA Core | DB schema | Result | Date |
 |---|---|---|---|---|
+| 0.66.8 | 2026.11.3 / 2026.11.1 | 53 | 16/16 pass, Singapore (2026.11.3) and Poland (2026.11.1); HA patch bump, no surface change | 2026-11-24 |
 | 0.66.7 | 2026.11.1 / 2026.11.0 | 53 | 16/16 pass, Singapore (2026.11.1) and Poland (2026.11.0); entity registry now 1.24 (new `data.settings` dict, no new record list — file reads unaffected); new `reload_config_entry_service` probe passes | 2026-11-11 |
 | 0.66.5 | 2026.10.4 | 53 | 16/16 pass, both instances; `haops_config_validate` works again via `POST /api/config/core/check_config` (new `check_config_route` probe passes) | 2026-10-26 |
 | 0.66.4 | 2026.10.3 | 53 | 16/16 pass, both instances (HA patch bump, no surface change); `config/check_config` still gone | 2026-10-24 |
