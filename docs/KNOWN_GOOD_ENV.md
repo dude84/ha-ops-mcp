@@ -15,9 +15,9 @@ versions and tying the row to the current git tag. **Keep old rows** — the his
 
 ## Baselines
 
-### `v0.66.8` — verified 2026-11-24 (**Singapore and Poland HA** — HA 2026.11.3 on Singapore)
+### `v0.66.8` — verified 2026-11-24 (**Singapore and Poland HA** — HA 2026.11.3 / 2026.11.2)
 
-Server side: HA Core **2026.11.3** on Singapore and **2026.11.1** on Poland, Supervisor
+Server side: HA Core **2026.11.3** on Singapore and **2026.11.2** on Poland, Supervisor
 **2026.11.0**, HAOS **18.4** amd64, MariaDB **11.8.9** schema **53** on both. Client side: macOS
 **27.2.1**, iTerm2 **3.7.7**, Bun **1.3.14**, Node **v26.13.1**, Claude Code **2.1.331** (read from
 `~/.local/bin/claude`). Transport streamable-http + static Bearer token, raw-IP URL.
@@ -26,10 +26,10 @@ Server side: HA Core **2026.11.3** on Singapore and **2026.11.1** on Poland, Sup
   - `haops_self_check` → `overall: ok`, `ha_ops_version: 0.66.8`.
   - `haops_tools_check` → **`all_pass`, 16/16 groups, 0 broken tools**, `in_window: true`.
 - Scale: Singapore has 2054 states, 3193 entities, 255 devices, 111 config entries and 4,452,191
-  `states` rows. Poland has 1021 states, 1320 entities, 145 devices, 48 config entries and
-  3,268,938 `states` rows.
+  `states` rows. Poland has 1020 states, 1320 entities, 145 devices, 48 config entries and
+  3,233,618 `states` rows.
 - Deltas since the last baseline: Singapore HA Core 2026.11.1 → **2026.11.3**, Poland HA Core
-  2026.11.0 → **2026.11.1**, ha-ops-mcp 0.66.7 → **0.66.8**, Supervisor 2026.10.5 → **2026.11.0**,
+  2026.11.0 → **2026.11.2**, ha-ops-mcp 0.66.7 → **0.66.8**, Supervisor 2026.10.5 → **2026.11.0**,
   Poland MariaDB 11.4.10 → **11.8.9**, macOS 27.2 → **27.2.1**, Node v26.13.0 → **v26.13.1**,
   Claude Code 2.1.322 → **2.1.331**.
 
