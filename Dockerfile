@@ -21,6 +21,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     python3-venv \
     ca-certificates \
+    # playwright's bundled node (1.65+) links libatomic.so.1; without it
+    # `playwright install --with-deps` exits 127 before it can apt-get anything.
+    libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Create virtual environment

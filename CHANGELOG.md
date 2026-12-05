@@ -1,3 +1,13 @@
+## 0.66.10
+
+**Fixed: the addon image would not build.** Playwright 1.65 bundles a Node
+binary that needs `libatomic.so.1`, which HA's Debian base image does not ship.
+`playwright install --with-deps` runs on that Node, so it exited 127 before it
+could install anything, and the Supervisor update failed ("An unknown error
+occurred while trying to build the image"). The image now installs `libatomic1`
+first. Includes the 0.66.9 sidebar auth fix, which never reached a box because
+of this.
+
 ## 0.66.9
 
 **Security fix: sidebar API auth bypass.** The `/ui` and `/api/ui/*` routes
