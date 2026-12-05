@@ -21,6 +21,16 @@ not guarded by a lock, so two `_listen` tasks share one socket. Fix: an `asyncio
 connect/reconnect in `WebSocketClient`, and run the startup hook once per process, not once per
 session. Add a test that calls `connect()` twice concurrently and asserts there is a single listener.
 
+## `haops_ui_perf` cannot see camera decode cost
+
+Found 2026-12-05 while hunting phone tab freezes on SG. The image ships `chromium-headless-shell`,
+which has no proprietary codecs (H.264/H.265), so advanced-camera-card live streams never decode in
+the probe. A view with three live cameras measures the same as one with none (SG livingroom: 2 long
+tasks, 57 MB heap over 60 s). The perf suite is blind to the most likely cause of mobile jank. Fix
+options: (a) report `<video>` elements and their `readyState`/`error` plus go2rtc/WebRTC connection
+failures, so at least a broken stream shows up; (b) a codec-capable browser channel as an opt-in
+(size cost, see the image-size memory). Start with (a), which is cheap and needs no image change.
+
 ## Fix `haops_config_validate` + close the `tools_check` coverage hole
 
 Found 2026-09-17 on HA 2026.9.2 while doing unrelated recorder work. Full writeup in
