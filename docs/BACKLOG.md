@@ -9,6 +9,18 @@ the entry (not strike-through) on the merge commit.
 
 ---
 
+## WebSocket startup race: two concurrent connects → `ConcurrencyError`
+
+Seen 2026-12-05 in the Singapore addon log (0.66.8): one MCP session start logged
+"WebSocket authenticated" and "Startup Docker prune" **twice**, then
+`websockets.exceptions.ConcurrencyError: cannot call recv while another coroutine is already
+running recv` from `WebSocketClient._listen` (`connections/websocket.py:142`). The next tool call
+reported "WebSocket connection is dead, reconnecting..." and recovered. So the startup hook runs twice
+concurrently (the first client attempt got 400, and its session was torn down), and `connect()` is
+not guarded by a lock, so two `_listen` tasks share one socket. Fix: an `asyncio.Lock` around
+connect/reconnect in `WebSocketClient`, and run the startup hook once per process, not once per
+session. Add a test that calls `connect()` twice concurrently and asserts there is a single listener.
+
 ## Fix `haops_config_validate` + close the `tools_check` coverage hole
 
 Found 2026-09-17 on HA 2026.9.2 while doing unrelated recorder work. Full writeup in

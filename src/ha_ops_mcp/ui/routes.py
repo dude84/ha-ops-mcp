@@ -7,7 +7,8 @@ distinguishes it from MCP-flow prunes. Any other mutation stays in the
 MCP flow; the UI is a window into index + safety state.
 
 Auth model:
-    - Requests via HA Ingress (X-Ingress-Path header present) are trusted.
+    - Requests via HA Ingress (source IP 172.30.32.2, the Supervisor proxy)
+      are trusted. The X-Ingress-Path header is NOT trusted — it is forgeable.
     - Otherwise require `Authorization: Bearer <token>` matching either the
       configured HA_OPS_TOKEN env var or the SUPERVISOR_TOKEN provided by
       the addon runtime.
@@ -48,9 +49,8 @@ UI_HTML_PATH = Path(__file__).resolve().parent.parent / "static" / "ui.html"
 
 def _is_authorized(request: Request) -> bool:
     """Gate UI routes. Ingress + loopback trusted; otherwise Bearer token."""
-    # HA Ingress sets X-Ingress-Path; when present we trust the upstream.
-    if request.headers.get("X-Ingress-Path"):
-        return True
+    # Ingress is recognised by source IP (Supervisor proxy 172.30.32.2), never
+    # by X-Ingress-Path: any LAN client on the published port can forge a header.
     client_host = (request.client.host if request.client else "") or ""
     if client_host in {"127.0.0.1", "::1", "localhost", "172.30.32.2"}:
         return True

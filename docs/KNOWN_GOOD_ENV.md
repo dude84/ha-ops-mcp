@@ -15,6 +15,25 @@ versions and tying the row to the current git tag. **Keep old rows** — the his
 
 ## Baselines
 
+### `v0.66.9` — verified 2026-12-05 (**Singapore and Poland HA** — HA 2026.12.0)
+
+Server side: HA Core **2026.12.0** on both, Supervisor **2026.12.0**, HAOS **18.4** amd64, MariaDB
+**11.8.9** schema **53** on both. Client side: macOS **27.2.1**, iTerm2 **3.7.9**, Bun **1.3.14**,
+Node **v26.14.0**, Claude Code **2.1.337** (read from `~/.local/bin/claude`). Transport
+streamable-http + static Bearer token, raw-IP URL. Checks ran on the deployed 0.66.8; 0.66.9 adds only the
+sidebar auth fix and the window bump.
+
+- **Both boxes:**
+  - `haops_self_check` → `overall: ok`, `ha_ops_version: 0.66.8`.
+  - `haops_tools_check` → **`all_pass`, 16/16 groups, 0 broken tools** (`in_window: false` on
+    0.66.8 only because its window ends at 2026.11).
+- Scale: Singapore has 2059 states, 3197 entities, 254 devices, 111 config entries and 4,165,759
+  `states` rows. Poland has 1032 states, 1332 entities, 148 devices, 48 config entries and
+  3,244,164 `states` rows.
+- Deltas since the last baseline: HA Core → **2026.12.0** on both, Supervisor 2026.11.0 →
+  **2026.12.0**, iTerm2 3.7.7 → **3.7.9**, Node v26.13.1 → **v26.14.0**, Claude Code 2.1.331 →
+  **2.1.337**, `zigbee.db` `*_v16` → **`*_v17`**.
+
 ### `v0.66.8` — verified 2026-11-24 (**Singapore and Poland HA** — HA 2026.11.3 / 2026.11.2)
 
 Server side: HA Core **2026.11.3** on Singapore and **2026.11.2** on Poland, Supervisor

@@ -16,12 +16,12 @@ server logs a warning at startup when the live instance falls outside the window
 
 | | |
 |---|---|
-| **Built against** | HA Core **2026.11.1** |
+| **Built against** | HA Core **2026.12.0** |
 | **Recorder DB schema** | **53** (unchanged since 2026.5) |
 | **Oldest supported** | **2026.6** |
-| **Newest verified** | **2026.11** |
+| **Newest verified** | **2026.12** |
 | Verified how | `haops_tools_check` → `all_pass`, 16/16 groups, 0 broken tools |
-| Verified on | Singapore HA, 2026-10-12, addon v0.66.0 → certified as v0.66.1; re-confirmed on Singapore **and** Poland at HA 2026.10.2 with v0.66.3, 2026-10-17, at HA 2026.10.3 with v0.66.4, 2026-10-24, at HA 2026.10.4 with v0.66.4, 2026-10-25, and with v0.66.5, 2026-10-26; HA 2026.11.1 (Singapore) and 2026.11.0 (Poland) with v0.66.7, 2026-11-11; HA 2026.11.3 (Singapore) and 2026.11.2 (Poland) with v0.66.8, 2026-11-24 |
+| Verified on | Singapore HA, 2026-10-12, addon v0.66.0 → certified as v0.66.1; re-confirmed on Singapore **and** Poland at HA 2026.10.2 with v0.66.3, 2026-10-17, at HA 2026.10.3 with v0.66.4, 2026-10-24, at HA 2026.10.4 with v0.66.4, 2026-10-25, and with v0.66.5, 2026-10-26; HA 2026.11.1 (Singapore) and 2026.11.0 (Poland) with v0.66.7, 2026-11-11; HA 2026.11.3 (Singapore) and 2026.11.2 (Poland) with v0.66.8, 2026-11-24; HA 2026.12.0 on both with v0.66.8 → certified as v0.66.9, 2026-12-05 |
 
 "Newest verified" goes stale by design — HA ships on the first Wednesday of every month. A newer
 HA is **not** a known failure; it means nobody has run the suite yet. The startup warning says
@@ -31,6 +31,7 @@ exactly that.
 
 | ha-ops-mcp | HA Core | DB schema | Result | Date |
 |---|---|---|---|---|
+| 0.66.8 → 0.66.9 | 2026.12.0 | 53 | 16/16 pass, Singapore and Poland; `.storage` formats unchanged (entity registry 1.24, device registry 3.4 incl. `child_devices`, config entries 1.5, area registry 1.9); `zigbee.db` now `*_v17`. 0.66.9 also stops trusting the `X-Ingress-Path` header for sidebar auth (deprecated in 2026.12, and forgeable) | 2026-12-05 |
 | 0.66.8 | 2026.11.3 / 2026.11.2 | 53 | 16/16 pass, Singapore (2026.11.3) and Poland (2026.11.2); HA patch bump, no surface change | 2026-11-24 |
 | 0.66.7 | 2026.11.1 / 2026.11.0 | 53 | 16/16 pass, Singapore (2026.11.1) and Poland (2026.11.0); entity registry now 1.24 (new `data.settings` dict, no new record list — file reads unaffected); new `reload_config_entry_service` probe passes | 2026-11-11 |
 | 0.66.5 | 2026.10.4 | 53 | 16/16 pass, both instances; `haops_config_validate` works again via `POST /api/config/core/check_config` (new `check_config_route` probe passes) | 2026-10-26 |
@@ -174,7 +175,7 @@ Two facts to re-check if container tools ever break:
 
 ### Other
 
-`zigbee.db` (zigpy — separate from the recorder DB; table suffix `_v15` as of 2026.7, `_v16` by 2026.11) ·
+`zigbee.db` (zigpy — separate from the recorder DB; table suffix `_v15` as of 2026.7, `_v16` by 2026.11, `_v17` by 2026.12) ·
 `/config/.HA_VERSION`
 
 ## Known HA-version-specific behaviour
@@ -274,6 +275,36 @@ practice yet.
 
 The 2026.9 entry below recorded "still version 3, minor 2" — that was read on Poland; Singapore was
 not re-read then, so the exact release that wrote 3.4 there is unknown (HA's own comment says 2026.9).
+
+### Supervisor ingress header, `supervisor/api` admin-only — 2026.12 (VERIFIED 2026-12-05, Singapore and Poland)
+
+The 2026.12 breaking-change list was diffed against this surface. It contains 31 entries. Two of them touch us:
+
+- **Supervisor:** ingress requests gain `X-Forwarded-Prefix`, and `X-Ingress-Path` is deprecated (removal
+  2027.12). The sidebar auth used to trust any request carrying `X-Ingress-Path`. That header is
+  client-supplied, so any LAN client on the published port 8901 could forge it and reach `/api/ui/*`
+  (verified live on 0.66.8). Since 0.66.9 ingress is recognised only by the Supervisor proxy source IP
+  `172.30.32.2`, and no ingress header is read.
+- **Supervisor:** the `supervisor/api` WS command now requires an admin. We call the Supervisor over
+  REST with the addon's `SUPERVISOR_TOKEN`, not through that WS command, so nothing changes; the
+  `supervisor` group passes.
+
+ZHA, Matter, HomeKit Device and UniFi Network now split multi-output devices into **child devices**.
+That shows up in `child_devices`, which the device loader has read since 0.66.1 (Singapore 244 + 10,
+Poland 138 + 10, and both totals match `tools_check`). The recorder `db_url` is now URL-decoded, which
+affects only names containing `%`. `.storage` formats are unchanged: entity registry 1.24, device registry 3.4,
+config entries 1.5, area registry 1.9. Recorder schema 53, `zigbee.db` tables `*_v17`.
+
+| | |
+|---|---|
+| Recorder schema | **53** — unchanged |
+| Supervisor | 2026.12.0 |
+| HA OS | 18.4 |
+| Device registry | 3.4 — unchanged (`child_devices` populated: 10 on each instance) |
+| Entity registry | 1.24 — unchanged |
+| `zigbee.db` | `*_v17` tables |
+| `check_config` | `POST /api/config/core/check_config` still present |
+| `homeassistant.reload_config_entry` | registered |
 
 ### Entity registry 1.24 — 2026.11 (VERIFIED 2026-11-11, Singapore and Poland)
 

@@ -16,29 +16,54 @@ from ha_ops_mcp.ui.routes import register_ui_routes
 
 
 @pytest.fixture
-def client(ctx):
+def client(ctx, monkeypatch):
     """A TestClient wired to a Starlette app carrying only the UI routes.
 
-    All requests carry X-Ingress-Path so auth passes — the loopback-trust
-    branch is exercised separately.
+    All requests carry a valid Bearer token so auth passes — the other
+    auth branches are exercised separately.
     """
+    monkeypatch.setenv("HA_OPS_TOKEN", "test-token")
     mcp = FastMCP("test")
     register_ui_routes(mcp, ctx)
     app = Starlette(routes=mcp._custom_starlette_routes)
-    return TestClient(app, headers={"X-Ingress-Path": "/ha_ops"})
+    return TestClient(app, headers={"Authorization": "Bearer test-token"})
 
 
 # ── Auth ──────────────────────────────────────────────────────────────
 
 
-def test_auth_ingress_header_trusted(ctx):
-    """Request with X-Ingress-Path header is trusted (HA ingress proxy)."""
-    mcp = FastMCP("test")
-    register_ui_routes(mcp, ctx)
-    app = Starlette(routes=mcp._custom_starlette_routes)
-    c = TestClient(app)
-    res = c.get("/api/ui/self_check", headers={"X-Ingress-Path": "/ha_ops_mcp"})
-    assert res.status_code == 200
+def _req(host: str, headers: dict[str, str] | None = None):
+    from unittest.mock import MagicMock
+
+    req = MagicMock()
+    req.headers = headers or {}
+    req.client = MagicMock()
+    req.client.host = host
+    return req
+
+
+def test_auth_forged_ingress_header_rejected(monkeypatch):
+    """X-Ingress-Path is client-supplied; a LAN client must not pass with it."""
+    from ha_ops_mcp.ui.routes import _is_authorized
+
+    monkeypatch.delenv("HA_OPS_TOKEN", raising=False)
+    monkeypatch.delenv("SUPERVISOR_TOKEN", raising=False)
+    assert _is_authorized(_req("10.0.0.10", {"X-Ingress-Path": "/x"})) is False
+
+
+def test_auth_ingress_proxy_ip_trusted():
+    """The Supervisor ingress proxy (172.30.32.2) is trusted."""
+    from ha_ops_mcp.ui.routes import _is_authorized
+
+    assert _is_authorized(_req("172.30.32.2")) is True
+
+
+def test_auth_bearer_token_trusted(monkeypatch):
+    from ha_ops_mcp.ui.routes import _is_authorized
+
+    monkeypatch.setenv("HA_OPS_TOKEN", "t0k")
+    assert _is_authorized(_req("10.0.0.10", {"Authorization": "Bearer t0k"})) is True
+    assert _is_authorized(_req("10.0.0.10", {"Authorization": "Bearer nope"})) is False
 
 
 def test_auth_unit_is_authorized_rejects_unknown_non_loopback(ctx):

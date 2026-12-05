@@ -1,3 +1,17 @@
+## 0.66.9
+
+**Security fix: sidebar API auth bypass.** The `/ui` and `/api/ui/*` routes
+trusted any request that carried an `X-Ingress-Path` header. A client on the LAN
+could send that header to port 8901 directly and read the panel APIs, or prune
+backups, without a token. Ingress is now recognised only by the Supervisor proxy
+address (172.30.32.2), so the sidebar keeps working through HA and direct calls
+need the Bearer token. Home Assistant 2026.12 deprecates `X-Ingress-Path` anyway.
+
+**Verified against Home Assistant 2026.12.** `haops_tools_check` passes all 16
+groups on 2026.12.0 (Singapore and Poland). The supported window is now
+2026.6 – 2026.12. `.storage` formats are unchanged; `zigbee.db` tables are now
+`*_v17`.
+
 ## 0.66.8
 
 **Verified against Home Assistant 2026.11.** `haops_tools_check` passes all 16
