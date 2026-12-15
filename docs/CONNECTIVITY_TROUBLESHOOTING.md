@@ -42,6 +42,11 @@ node -e "fetch('http://127.0.0.1:1/').catch(e=>console.log('loopback',e.cause?.c
 3. **Cmd-Q the terminal and relaunch** — Local Network changes only apply on app restart.
 4. `claude mcp list` should flip to `! Needs authentication`. Then `/mcp` → ha-ops → Authenticate.
 
+**It also happens without a terminal update** (2026-12-14, iTerm2 3.7.9 unchanged): `/mcp`
+reconnect fails repeatedly, and quitting and relaunching iTerm2 alone fixes it. Only same-subnet
+hosts are blocked: a routed, off-subnet instance (Poland at `10.1.0.150`) keeps working in the same
+session, so "one instance up, the other down" does not rule out LNP.
+
 ---
 
 ## #2 — `Protected resource ... does not match expected` → don't use an IP in the URL

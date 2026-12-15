@@ -15,6 +15,25 @@ versions and tying the row to the current git tag. **Keep old rows** — the his
 
 ## Baselines
 
+### `v0.66.10` — verified 2026-12-14 (**Singapore and Poland HA** — HA 2026.12.2)
+
+Server side: HA Core **2026.12.2** on both, Supervisor **2026.12.2**, HAOS **18.4** amd64, MariaDB
+**11.8.9** schema **53** on both. Client side: macOS **27.2.1**, iTerm2 **3.7.9**, Bun **1.3.14**,
+Node **v26.14.0**, Claude Code **2.1.346** (read from `~/.local/bin/claude`). Transport
+streamable-http + static Bearer token, raw-IP URL.
+
+- **Both boxes:**
+  - `haops_self_check` → `overall: ok`, `ha_ops_version: 0.66.10`.
+  - `haops_tools_check` → **`all_pass`, 16/16 groups, 0 broken tools**, `in_window: true`.
+- Scale: Singapore has 2065 states, 3202 entities, 254 devices, 112 config entries and 3,954,699
+  `states` rows. Poland has 1030 states, 1327 entities, 146 devices, 48 config entries and
+  3,252,534 `states` rows.
+- Deltas since the last baseline: HA Core 2026.12.0 → **2026.12.2** on both, Supervisor 2026.12.0 →
+  **2026.12.2**, ha-ops-mcp 0.66.9 → **0.66.10**, Claude Code 2.1.337 → **2.1.346**.
+- Incident this session: Singapore MCP failed with `EHOSTUNREACH` while `curl` got 401 and node/bun
+  failed — Local Network Privacy (CONNECTIVITY_TROUBLESHOOTING #1) with **no iTerm2 version change**.
+  Quitting and relaunching iTerm2 fixed it. Poland (`10.1.0.150`, routed, off-subnet) was unaffected.
+
 ### `v0.66.9` — verified 2026-12-05 (**Singapore and Poland HA** — HA 2026.12.0)
 
 Server side: HA Core **2026.12.0** on both, Supervisor **2026.12.0**, HAOS **18.4** amd64, MariaDB
