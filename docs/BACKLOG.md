@@ -23,13 +23,15 @@ session. Add a test that calls `connect()` twice concurrently and asserts there 
 
 ## `haops_ui_perf` cannot see camera decode cost
 
-Found 2026-12-05 while hunting phone tab freezes on SG. The image ships `chromium-headless-shell`,
-which has no proprietary codecs (H.264/H.265), so advanced-camera-card live streams never decode in
-the probe. A view with three live cameras measures the same as one with none (SG livingroom: 2 long
-tasks, 57 MB heap over 60 s). The perf suite is blind to the most likely cause of mobile jank. Fix
-options: (a) report `<video>` elements and their `readyState`/`error` plus go2rtc/WebRTC connection
-failures, so at least a broken stream shows up; (b) a codec-capable browser channel as an opt-in
-(size cost, see the image-size memory). Start with (a), which is cheap and needs no image change.
+Found 2026-12-05 while hunting phone tab freezes on SG. Corrected 2026-12-06: the in-image
+`chromium-headless-shell` DOES decode H.264 over MSE (`MediaSource.isTypeSupported('avc1…')` is
+true; H.265 is false). Camera streams therefore do play in the probe. The gap is reporting:
+`haops_ui_perf` returns no per-`<video>` state, and it observes only a short window. A view with
+three live cameras showed 2 long tasks and 57 MB heap over 60 s, and we cannot see whether its
+streams played, stalled, or dropped frames. Fix: add a `videos` block (readyState, currentTime
+progress, `getVideoPlaybackQuality` dropped/total frames, `error`, buffered seconds, walking shadow
+DOM) and a pageerror list, plus an optional SPA view-hopping soak mode. Prototype: the SG camperf
+soak script, 2026-12-06.
 
 ## Fix `haops_config_validate` + close the `tools_check` coverage hole
 
