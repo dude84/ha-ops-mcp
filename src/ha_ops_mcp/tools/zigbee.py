@@ -65,7 +65,10 @@ def _read_zigbee_db(db_path: str) -> dict[str, Any]:
             )
             return cands[-1] if cands else None
 
-        dev_t = _suffixed("devices")
+        # zigpy schema v17 split the device row: ``devices_vN`` keeps only the
+        # ieee, and nwk/status/last_seen moved to ``zigbee_devices_vN``.
+        # Reading ``devices_v17`` alone silently nulls every nwk/last_seen.
+        dev_t = _suffixed("zigbee_devices") or _suffixed("devices")
         nbr_t = _suffixed("neighbors")
         bak_t = _suffixed("network_backups")
 
@@ -230,7 +233,20 @@ async def haops_zigbee_info(
                 coord_lqi[(n["ieee"]).lower()] = n.get("lqi")
 
     # relationship/depth as reported by whoever lists this device as a neighbor
+    # Prefer the entry where a router lists the device as its CHILD: that
+    # reporter is the device's parent. Otherwise the first reporter wins,
+    # which labels most devices "sibling" from some unrelated router's view.
     rel_by_ieee: dict[str, dict[str, Any]] = {}
+    parent_by_ieee: dict[str, str] = {}
+    for n in neighbors:
+        nb = (n.get("ieee") or "").lower()
+        if nb and n.get("relationship") == 0x1 and nb not in parent_by_ieee:
+            parent_by_ieee[nb] = (n.get("device_ieee") or "").lower()
+            rel_by_ieee[nb] = {
+                "relationship": "child",
+                "depth": n.get("depth"),
+                "reported_by": parent_by_ieee[nb],
+            }
     for n in neighbors:
         nb = (n.get("ieee") or "").lower()
         if nb and nb not in rel_by_ieee:
@@ -261,6 +277,10 @@ async def haops_zigbee_info(
             "lqi_at_coordinator": coord_lqi.get(ieee),
             "relationship": rel_by_ieee.get(ieee, {}).get("relationship"),
             "depth": rel_by_ieee.get(ieee, {}).get("depth"),
+            "parent": (
+                name_map.get(parent_by_ieee[ieee], {}).get("name")
+                or parent_by_ieee[ieee]
+            ) if ieee in parent_by_ieee else None,
         }
         out_devices.append(rec)
         if not is_coord and age_h is not None and age_h >= stale_hours:

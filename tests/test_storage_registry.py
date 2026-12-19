@@ -114,6 +114,29 @@ async def test_fresh_flag_forces_websocket(ctx, config_dir, mock_ws):
 
 
 @pytest.mark.asyncio
+async def test_fresh_area_read_has_file_shaped_id(ctx, config_dir, mock_ws):
+    """The WS area list calls the id `area_id`; .storage calls it `id`.
+
+    Live reads used to return `id: null` for every area because the summary
+    projection and filters use the file's key.
+    """
+    mock_ws.send_command.return_value = [
+        {"area_id": "living_room", "name": "Living Room"}
+    ]
+
+    read = await load_registry(ctx, "areas", fresh=True)
+
+    assert read.source == "websocket"
+    assert read.records[0]["id"] == "living_room"
+    assert read.records[0]["area_id"] == "living_room"
+
+    out = await haops_registry_query(
+        ctx, registry="areas", filter={"name": "living"}, fresh=True
+    )
+    assert out["results"][0]["id"] == "living_room"
+
+
+@pytest.mark.asyncio
 async def test_failed_websocket_falls_back_to_file_with_a_warning(
     ctx, config_dir, mock_ws
 ):

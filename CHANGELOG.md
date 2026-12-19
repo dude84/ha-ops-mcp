@@ -1,3 +1,19 @@
+## 0.66.11
+
+**Fixed: `haops_zigbee_info` returned no addresses or last-seen times on zigpy
+schema v17.** zigpy v17 moved nwk, status and last_seen out of `devices_v17`
+into a new `zigbee_devices_v17` table. The tool kept reading the old table, so
+every device came back with a null address and last-seen time (and the stale
+check flagged nothing). It now reads `zigbee_devices_vN` when present.
+Devices also get a `parent` field, and their relationship is taken from the
+router that lists them as a child, instead of from whichever neighbour table
+happened to mention them first.
+
+**Fixed: `haops_registry_query` returned `id: null` for areas on live reads.**
+HA's WebSocket area list names the field `area_id`, while `.storage` uses `id`.
+Reads with `fresh=true`, and reads that switch to the live registry right after a
+registry write, now carry `id` as well.
+
 ## 0.66.10
 
 **Fixed: the addon image would not build.** Playwright 1.65 bundles a Node

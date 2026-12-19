@@ -298,3 +298,54 @@ async def test_zigbee_info_reads_mesh(ctx, monkeypatch, tmp_path):
     child_rec = next(d for d in result["devices"] if d["ieee"] == child)
     assert child_rec["lqi_at_coordinator"] == 180
     assert child_rec["relationship"] == "child"
+
+
+def test_read_zigbee_db_v17_split_device_table(tmp_path):
+    """Regression (live, SG 2026-12-09): zigpy schema v17 left only ieee in
+    ``devices_v17`` and moved nwk/last_seen to ``zigbee_devices_v17``. Reading
+    ``devices_v17`` nulled nwk/last_seen for every device, so the coordinator
+    was never found and stale detection was blind."""
+    db = tmp_path / "zigbee.db"
+    conn = sqlite3.connect(str(db))
+    conn.execute("CREATE TABLE devices_v17 (ieee TEXT NOT NULL)")
+    conn.execute("CREATE TABLE zigbee_devices_v17 (ieee TEXT, nwk INT, "
+                 "status INT, last_seen REAL)")
+    conn.execute("INSERT INTO devices_v17 VALUES ('00:11:22:33:44:55:66:77')")
+    conn.execute("INSERT INTO zigbee_devices_v17 VALUES "
+                 "('00:11:22:33:44:55:66:77', 0, 2, 1700000000.0)")
+    conn.commit()
+    conn.close()
+    data = _read_zigbee_db(str(db))
+    assert data["tables"]["devices"] == "zigbee_devices_v17"
+    assert data["devices"][0]["nwk"] == 0
+    assert data["devices"][0]["last_seen"] == 1700000000.0
+
+
+@pytest.mark.asyncio
+async def test_zigbee_info_parent_prefers_child_entry(ctx, monkeypatch, tmp_path):
+    """A device listed as 'sibling' by one router and 'child' by another gets
+    relationship=child and parent=the router that lists it as its child."""
+    db = tmp_path / "zigbee.db"
+    coord, child = "00:11:22:33:44:55:66:77", "aa:bb:cc:dd:ee:ff:00:11"
+    router = "a4:c1:38:00:00:00:00:01"
+    _make_zigbee_db(str(db), coord, child)
+    conn = sqlite3.connect(str(db))
+    conn.execute("DELETE FROM neighbors_v15")
+    conn.execute("INSERT INTO neighbors_v15 VALUES (?,?,?,?,?)", (coord, child, 5, 2, 255))
+    conn.execute("INSERT INTO neighbors_v15 VALUES (?,?,?,?,?)", (router, child, 115, 1, 2))
+    conn.commit()
+    conn.close()
+
+    from ha_ops_mcp.tools import zigbee as zmod
+    monkeypatch.setattr(zmod, "_zigbee_db_path", lambda ctx: db)
+
+    async def _reg(ctx):
+        return [{"id": "d3", "name": "Plug C",
+                 "connections": [["zigbee", router]], "identifiers": []}]
+    monkeypatch.setattr(zmod, "_get_device_registry", _reg)
+
+    result = await haops_zigbee_info(ctx)
+    rec = next(d for d in result["devices"] if d["ieee"] == child)
+    assert rec["relationship"] == "child"
+    assert rec["parent"] == "Plug C"
+    assert rec["depth"] == 2

@@ -90,6 +90,10 @@ class RegistrySpec:
     ws_command: str | None
     extra_keys: tuple[str, ...] = ()
     """More record lists in the same file, appended after `data_key`."""
+    ws_aliases: tuple[tuple[str, str], ...] = ()
+    """(ws_key, file_key) pairs: the WS list names a field differently from the
+    .storage file. WS records get the file's key added so a fresh read has the
+    same shape as a file read (callers project and filter by file keys)."""
 
 
 REGISTRY_SPECS: dict[str, RegistrySpec] = {
@@ -110,6 +114,8 @@ REGISTRY_SPECS: dict[str, RegistrySpec] = {
         file=".storage/core.area_registry",
         data_key="areas",
         ws_command="config/area_registry/list",
+        # .storage stores the area's id as `id`; the WS list calls it `area_id`.
+        ws_aliases=(("area_id", "id"),),
     ),
     "floors": RegistrySpec(
         file=".storage/core.floor_registry",
@@ -229,8 +235,11 @@ def _records_from_file(
 
 
 async def _records_from_ws(
-    ctx: HaOpsContext, command: str
+    ctx: HaOpsContext, spec: RegistrySpec
 ) -> list[dict[str, Any]] | None:
+    command = spec.ws_command
+    if command is None:
+        return None
     from ha_ops_mcp.connections.websocket import WebSocketError
 
     try:
@@ -238,9 +247,15 @@ async def _records_from_ws(
     except (WebSocketError, OSError) as e:
         logger.debug("Registry WS read %s failed: %s", command, e)
         return None
-    if isinstance(result, list):
-        return result
-    return None
+    if not isinstance(result, list):
+        return None
+    if spec.ws_aliases:
+        for record in result:
+            if isinstance(record, dict):
+                for ws_key, file_key in spec.ws_aliases:
+                    if ws_key in record:
+                        record.setdefault(file_key, record[ws_key])
+    return result
 
 
 async def load_registry(
@@ -276,7 +291,7 @@ async def load_registry(
     prefer_ws = bool(spec.ws_command) and (fresh or behind)
 
     if prefer_ws and spec.ws_command:
-        records = await _records_from_ws(ctx, spec.ws_command)
+        records = await _records_from_ws(ctx, spec)
         if records is not None:
             notes = []
             if behind and not fresh:
@@ -318,7 +333,7 @@ async def load_registry(
     # File unusable and (if we got here with a ws_command) WS already tried
     # only when prefer_ws was set — try it now for the plain case.
     if spec.ws_command and not prefer_ws:
-        records = await _records_from_ws(ctx, spec.ws_command)
+        records = await _records_from_ws(ctx, spec)
         if records is not None:
             return RegistryRead(
                 records=records,
