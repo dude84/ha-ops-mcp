@@ -1,3 +1,13 @@
+## 0.66.12
+
+**Fixed: the first database query after a quiet spell failed.** MariaDB closes
+idle connections (`wait_timeout`), and the recorder connection pool handed the
+dead connection to the next query, which failed with "Lost connection to MySQL
+server during query". A retry worked, so every first call after a pause cost an
+error. The pool now checks a connection before using it (`pool_pre_ping`) and
+replaces connections older than 30 minutes, on MariaDB and Postgres. SQLite is
+unchanged.
+
 ## 0.66.11
 
 **Fixed: `haops_zigbee_info` returned no addresses or last-seen times on zigpy

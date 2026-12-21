@@ -418,7 +418,13 @@ def create_backend(db_url: str) -> DatabaseBackend:
         A DatabaseBackend instance with an async engine.
     """
     async_url = _normalize_db_url(db_url)
-    engine = create_async_engine(async_url, echo=False)
+    engine_kwargs: dict[str, Any] = {}
+    if "sqlite" not in async_url:
+        # MariaDB/Postgres drop idle connections (wait_timeout). Without a
+        # pre-ping the first query after a quiet spell gets a dead pooled
+        # connection: "Lost connection to MySQL server during query".
+        engine_kwargs = {"pool_pre_ping": True, "pool_recycle": 1800}
+    engine = create_async_engine(async_url, echo=False, **engine_kwargs)
 
     if "sqlite" in async_url:
         return SqliteBackend(engine)
