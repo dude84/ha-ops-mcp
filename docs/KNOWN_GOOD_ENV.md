@@ -15,6 +15,28 @@ versions and tying the row to the current git tag. **Keep old rows** — the his
 
 ## Baselines
 
+### `v0.66.11` — verified 2026-12-22 (**Singapore and Poland HA** — HA 2026.12.2)
+
+Server side: HA Core **2026.12.2** on both, Supervisor **2026.12.4**, HAOS **18.4** amd64, MariaDB
+**11.8.9** schema **53** on both. Client side: macOS **27.2.1**, iTerm2 **3.7.10**, Bun **1.3.14**,
+Node **v26.15.0**, Claude Code **2.1.353** (read from `~/.local/bin/claude`). Transport
+streamable-http + static Bearer token, raw-IP URL.
+
+- **Both boxes** (Singapore checked 2026-12-19, Poland 2026-12-22):
+  - `haops_self_check` → `overall: ok`, `ha_ops_version: 0.66.11`.
+  - `haops_tools_check` → **`all_pass`, 16/16 groups, 0 broken tools**, `in_window: true`. The
+    Zigbee group now reports the device table as `zigbee_devices_v17` (the 0.66.11 fix).
+- Scale: Singapore has 2075 states, 3218 entities, 256 devices, 112 config entries and 3,883,285
+  `states` rows. Poland has 1031 states, 1327 entities, 146 devices, 48 config entries and
+  3,257,359 `states` rows.
+- Deltas since the last baseline: Supervisor 2026.12.2 → **2026.12.4**, ha-ops-mcp 0.66.10 →
+  **0.66.11**, iTerm2 3.7.9 → **3.7.10**, Node v26.14.0 → **v26.15.0**, Claude Code 2.1.346 →
+  **2.1.353**.
+- Known issue on this build: the first recorder query after an idle spell fails with "Lost connection
+  to MySQL server" (no `pool_pre_ping`); a retry succeeds. Fixed in 0.66.12.
+- Poland's Supervisor did not offer 0.66.11 until the Add-on Store was refreshed (⋮ → Check for
+  updates).
+
 ### `v0.66.10` — verified 2026-12-14 (**Singapore and Poland HA** — HA 2026.12.2)
 
 Server side: HA Core **2026.12.2** on both, Supervisor **2026.12.2**, HAOS **18.4** amd64, MariaDB
