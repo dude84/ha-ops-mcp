@@ -268,6 +268,12 @@ Marketplace still listing the card as installed. Use
 and the dashboard resource together. The Marketplace's resource URLs carry
 `?v=<repository_id><n>`, which tells its resources apart from ones added by hand.
 
+Themes are the exception. HA finds a theme's folder from `directory`, or else
+from the stem of `file_name`. Themes migrated from HACS often store neither (all
+6 on SG and PL, 2026-12-22). For those, HA's uninstall logs "remove it by hand"
+and leaves `themes/<name>` behind. `haops_marketplace_list` reports
+`local_path: null` for them, and `haops_marketplace_uninstall` refuses them.
+
 ### HACS integration configs live in unusual places
 
 HACS integrations store config in config flows, not `configuration.yaml`.

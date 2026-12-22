@@ -1,3 +1,14 @@
+## 0.66.15
+
+**Fixed: Marketplace themes installed under a file name had no install path.**
+HA finds a theme's folder from its stored `directory`, or else from the stem
+of its `file_name`. `haops_marketplace_list` and `haops_marketplace_uninstall`
+only checked `directory`, so a theme with just a `file_name` showed
+`local_path: null` and could not be uninstalled. They now follow HA's rule.
+Themes migrated from HACS often store neither field (all 6 on the two test
+instances). HA's own uninstall leaves their files behind, and the tool still
+refuses them.
+
 ## 0.66.14
 
 **Fixed: `haops_dashboard_resources` showed resources that were already gone.**

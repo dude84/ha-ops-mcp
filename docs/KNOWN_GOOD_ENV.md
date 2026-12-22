@@ -15,6 +15,26 @@ versions and tying the row to the current git tag. **Keep old rows** — the his
 
 ## Baselines
 
+### `v0.66.14` — verified 2026-12-22 (**Singapore and Poland HA** — HA 2026.12.3)
+
+Server side: HA Core **2026.12.3** on both, Supervisor **2026.12.4**, HAOS **18.4** amd64, MariaDB
+**11.8.9** schema **53** on both. Client side: macOS **27.2.1**, iTerm2 **3.7.10**, Bun **1.3.14**,
+Node **v26.15.0**, Claude Code **2.1.355**. Transport streamable-http + static Bearer token,
+raw-IP URL.
+
+- **Singapore**: `haops_self_check` → `overall: ok`, `ha_ops_version: 0.66.14`;
+  `haops_tools_check` → **`all_pass`, 17/17 groups** (new `marketplace` group: 8281 repositories,
+  24 installed), `in_window: true`.
+- **Poland**: `haops_self_check` → `overall: ok`, `ha_ops_version: 0.66.14`;
+  `haops_tools_check` → **`all_pass`, 17/17 groups** (`marketplace`: 8287 repositories, 16 installed).
+- Live-verified new in 0.66.14: `haops_dashboard_resources` returns `source: websocket` on both
+  (SG 15, PL 11 resources); `haops_marketplace_list` lists both instances' installed repos.
+- Found live: Marketplace themes migrated from HACS store neither `directory` nor `file_name`
+  (SG 3, PL 3), so their `local_path` is null and HA's own uninstall leaves their files.
+- Deltas since the last baseline: ha-ops-mcp 0.66.13 → **0.66.14**; tools_check 16 → 17 groups.
+- Not yet exercised live: `haops_marketplace_uninstall` (the one live uninstall today went through
+  `haops_ws_command`).
+
 ### `v0.66.13` — verified 2026-12-22 (**Singapore and Poland HA** — HA 2026.12.3)
 
 Server side: HA Core **2026.12.3** on both, Supervisor **2026.12.4**, HAOS **18.4** amd64, MariaDB

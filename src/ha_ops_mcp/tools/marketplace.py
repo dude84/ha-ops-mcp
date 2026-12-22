@@ -36,8 +36,13 @@ def _local_path(config_root: Path, repo: dict[str, Any]) -> Path | None:
         return config_root / "custom_components" / str(repo["domain"])
     if category == "plugin" and repo.get("directory"):
         return config_root / "www" / "community" / str(repo["directory"])
-    if category == "theme" and repo.get("directory"):
-        return config_root / "themes" / str(repo["directory"])
+    if category == "theme":
+        # HA's ThemeRepository.directory: stored directory, else the theme file's stem.
+        # HACS-migrated themes often have neither; HA then leaves the files too.
+        name = repo.get("directory") or str(repo.get("file_name") or "").removesuffix(
+            ".yaml"
+        )
+        return config_root / "themes" / name if name else None
     if category == "template":
         # Templates share one folder; back the folder up whole.
         return config_root / "custom_templates"

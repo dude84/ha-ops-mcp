@@ -34,6 +34,9 @@ REPOS = {
         "installed": None,
     },
     "1": {"full_name": "x/odd", "category": "python_script", "installed": True},
+    "2": {"full_name": "a/amoled", "category": "theme", "file_name": "amoled.yaml",
+          "installed": True},
+    "3": {"full_name": "a/migrated", "category": "theme", "installed": True},
 }
 
 
@@ -94,8 +97,13 @@ async def test_uninstall_two_phase_backs_up_then_sends(ctx, mock_ws):
 
 @pytest.mark.asyncio
 async def test_uninstall_refuses_unknown_path_and_not_installed(ctx):
-    _seed(ctx)
+    root = _seed(ctx).parents[2]
     assert "refusing" in (await haops_marketplace_uninstall(ctx, repository="1"))["error"]
+    # Theme without directory or file_name: HA itself can't find its folder either.
+    assert "refusing" in (await haops_marketplace_uninstall(ctx, repository="3"))["error"]
+    listed = {r["repository_id"]: r for r in
+              (await haops_marketplace_list(ctx))["repositories"]}
+    assert listed["2"]["local_path"] == str(root / "themes" / "amoled")
     assert "not installed" in (
         await haops_marketplace_uninstall(ctx, repository="879861835")
     )["error"]
