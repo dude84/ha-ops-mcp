@@ -33,7 +33,7 @@ All tools are prefixed `haops_` to avoid collisions with other MCP servers.
 | `haops_dashboard_patch` | Write | JSON Patch (RFC 6902) input — `add`/`remove`/`replace`/`move`/`copy`/`test`. Shows only the targeted edit in the approval modal. Supports `auto_apply`. For full view rewrites, use `haops_dashboard_diff`. |
 | `haops_dashboard_apply` | Write | Apply dashboard changes via WebSocket. Creates rollback savepoint + persistent backup. |
 | `haops_dashboard_validate_yaml` | Read | Pre-paste validator — catches structural errors, missing card types, field-type mismatches against bundled card schemas. |
-| `haops_dashboard_resources` | Read | List frontend resources (system-wide — applies to all dashboards). Confirm `custom:<card>` modules are loaded before referencing them. |
+| `haops_dashboard_resources` | Read | List frontend resources (system-wide — applies to all dashboards). Confirm `custom:<card>` modules are loaded before referencing them. Reads HA's live list; the file lags 10 s. |
 
 ## Entity tools (`haops_entity_*`)
 
@@ -73,6 +73,8 @@ Wraps HA's collection-helper WebSocket API for `input_boolean`, `input_number`, 
 | `haops_helper_create` | Write | Two-phase create. Optional `entity_id` triggers in-transaction registry rename. |
 | `haops_helper_update` | Write | Two-phase update by `entity_id` — resolves to collection id via registry's `unique_id`, with slug-of-name fallback. Merges with current payload. |
 | `haops_helper_delete` | Write | Two-phase bulk delete by `entity_id`. Persistent payload backup before removal. |
+| `haops_marketplace_list` | Read | Repositories from HA's built-in Marketplace (2026.12+): installed cards/integrations/themes, versions, install path. |
+| `haops_marketplace_uninstall` | Write | Two-phase uninstall through the Marketplace (files + dashboard resource). The install folder is archived to `backups/files/` first. |
 
 ## System tools (`haops_system_*`)
 

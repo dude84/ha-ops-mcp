@@ -245,6 +245,29 @@ Storage-mode dashboards (default in modern HA) live in
 Direct file editing works but HA won't pick up changes until restart.
 Dashboard tools use WebSocket for writes, filesystem for reads.
 
+### `.storage` collection files lag a change by up to 10 s
+
+HA's storage collections (dashboard resources, helpers, and the like) save to
+disk with `async_delay_save(..., SAVE_DELAY)`, where `SAVE_DELAY = 10`
+(`helpers/collection.py`). For about 10 s after a create or delete, the file
+still shows the old list while HA already serves the new one. A
+filesystem-first read straight after a write reports stale data: seen
+2026-12-22, when a Marketplace uninstall had removed the shutter-row resource
+but `.storage/lovelace_resources` still listed it. `haops_dashboard_resources`
+therefore reads WS `lovelace/resources` first and uses the file only as a fallback.
+
+### Marketplace-installed cards must be removed through the Marketplace
+
+HA 2026.12's built-in Marketplace (the HACS successor) tracks what it
+installed in `.storage/marketplace.repositories` and shows an
+`update.<name>_update` entity (platform `marketplace`) for each repository.
+Deleting the `www/community/<dir>` files and the resource by hand leaves the
+Marketplace still listing the card as installed. Use
+`haops_marketplace_uninstall`, which sends WS
+`marketplace/repository/uninstall {repository: <id>}`. That removes the files
+and the dashboard resource together. The Marketplace's resource URLs carry
+`?v=<repository_id><n>`, which tells its resources apart from ones added by hand.
+
 ### HACS integration configs live in unusual places
 
 HACS integrations store config in config flows, not `configuration.yaml`.

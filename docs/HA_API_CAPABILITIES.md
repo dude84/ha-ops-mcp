@@ -46,7 +46,7 @@ Legend: ● = required, ◐ = preferred (falls back to another capability), ○ 
 | `haops_dashboard_patch` | | ◐ | | ◐ | | | Any | Same read tiers as `get` |
 | `haops_dashboard_apply` | | ● | | | | | Any | Writes require WS |
 | `haops_dashboard_validate_yaml` | | | | | | | Any | Pure-local: bundled card schemas |
-| `haops_dashboard_resources` | | ◐ | | ◐ | | | Any | FS preferred, WS fallback for YAML-mode |
+| `haops_dashboard_resources` | | ◐ | | ◐ | | | Any | WS preferred (file saves 10 s late), FS fallback |
 | **Entity** |
 | `haops_entity_state` | ● | | | | | | Any | |
 | `haops_entity_list` | | ◐ | | ◐ | | | Any | FS preferred, WS fallback |
@@ -62,6 +62,8 @@ Legend: ● = required, ◐ = preferred (falls back to another capability), ○ 
 | `haops_helper_create` | | ● | | ◐ | | | Any | WS `<domain>/create`; FS read of entity registry for optional rename |
 | `haops_helper_update` | | ● | | ◐ | | | Any | WS `<domain>/update`; FS read of entity registry to resolve entity_id → collection id |
 | `haops_helper_delete` | | ● | | ◐ | | | Any | WS `<domain>/delete`; FS read for entity_id resolution |
+| `haops_marketplace_list` | | | | ● | | | 2026.12+ | FS `.storage/marketplace.repositories` |
+| `haops_marketplace_uninstall` | | ● | | ◐ | | | 2026.12+ | WS `marketplace/repository/uninstall`; FS read + tar backup |
 | **System** |
 | `haops_system_info` | ● | | ○ | ○ | | | Any | Works without DB/FS but with less detail |
 | `haops_system_logs` | ○ | | | ◐ | | | Any | FS preferred, REST fallback |

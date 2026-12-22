@@ -557,10 +557,10 @@ async def _read_dashboard_resources(
         "Pairs with haops_dashboard_validate_yaml — when validation warns "
         "about an unknown custom card, call this to confirm whether it's "
         "installed. "
-        "Tier 1: reads .storage/lovelace_resources directly (HA's own "
-        "filename retains the legacy 'lovelace' prefix). Tier 2: WS "
-        "lovelace/resources fallback (used when Lovelace runs in YAML mode "
-        "or the storage file is missing). "
+        "Reads the live list over WS lovelace/resources first, because HA "
+        "writes .storage/lovelace_resources up to 10 s after a change; falls "
+        "back to that file when WS is unavailable (source='filesystem' — "
+        "may lag a just-made change). "
         "Parameters: include_dashboard_usage (bool, default true — also "
         "scan storage dashboards' per-dashboard resources arrays and "
         "report which dashboards reference each global resource). "
@@ -581,47 +581,46 @@ async def haops_dashboard_resources(
     ctx: HaOpsContext,
     include_dashboard_usage: bool = True,
 ) -> dict[str, Any]:
-    source = "filesystem"
+    source = "websocket"
     items: list[dict[str, Any]] = []
+    ws_error: str | None = None
 
-    # Tier 1: filesystem
-    storage_path = (
-        Path(ctx.config.filesystem.config_root) / ".storage" / "lovelace_resources"
-    )
-    parsed = False
+    # Live WS first: HA's resource collection delays its disk save by 10 s
+    # (helpers/collection.py SAVE_DELAY), so the file lags right after a change.
+    result: Any = None
     try:
-        data = json.loads(storage_path.read_text())
-        raw_items = data.get("data", {}).get("items", [])
-        if isinstance(raw_items, list):
-            items = [r for r in raw_items if isinstance(r, dict)]
-            parsed = True
-    except (FileNotFoundError, KeyError, json.JSONDecodeError):
-        pass
+        result = await ctx.ws.send_command("lovelace/resources")
+    except WebSocketError as e:
+        ws_error = str(e)
+    parsed = isinstance(result, list)
+    if parsed:
+        items = [r for r in result if isinstance(r, dict)]
 
     if not parsed:
-        # Tier 2: WebSocket fallback (YAML-mode lovelace, or missing storage)
+        # Fallback: the storage file (HA busy/unreachable). May lag up to 10 s.
+        storage_path = (
+            Path(ctx.config.filesystem.config_root) / ".storage" / "lovelace_resources"
+        )
         try:
-            result = await ctx.ws.send_command("lovelace/resources")
-            if isinstance(result, list):
-                items = [r for r in result if isinstance(r, dict)]
-                source = "websocket"
-            else:
-                return {
-                    "resources": [],
-                    "count": 0,
-                    "source": "none",
-                    "error": "Lovelace resources unavailable via filesystem or WebSocket",
-                }
-        except WebSocketError as e:
-            return {
-                "resources": [],
-                "count": 0,
-                "source": "none",
-                "error": (
-                    "Lovelace resources unavailable via filesystem or "
-                    f"WebSocket: {e}"
-                ),
-            }
+            data = json.loads(storage_path.read_text())
+            raw_items = data.get("data", {}).get("items", [])
+            if isinstance(raw_items, list):
+                items = [r for r in raw_items if isinstance(r, dict)]
+                parsed = True
+                source = "filesystem"
+        except (FileNotFoundError, KeyError, json.JSONDecodeError):
+            pass
+
+    if not parsed:
+        return {
+            "resources": [],
+            "count": 0,
+            "source": "none",
+            "error": (
+                "Lovelace resources unavailable via WebSocket or filesystem"
+                + (f": {ws_error}" if ws_error else "")
+            ),
+        }
 
     # Build the global list (URL is the natural identity key)
     resources: dict[str, dict[str, Any]] = {}

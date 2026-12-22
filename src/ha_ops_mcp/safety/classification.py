@@ -122,6 +122,8 @@ CLASSIFICATION: dict[str, tuple[str, str]] = {
     # --- destructive (irreversible / data loss) ---
     "entity_remove": ("destructive", "entity"),
     "helper_delete": ("destructive", "helper"),
+    "marketplace_list": ("read", "addon"),
+    "marketplace_uninstall": ("destructive", "addon"),
     "db_purge": ("destructive", "database"),
     "backup_prune": ("destructive", "backup"),
     "user_delete": ("destructive", "user"),
@@ -175,6 +177,7 @@ _TYPE_LABELS: dict[str, str] = {
     "esphome_status": "esphome status", "esphome_build": "esphome build",
     "helper_create": "new helper", "helper_update": "edit helper",
     "helper_delete": "delete helper",
+    "marketplace_uninstall": "uninstall",
     "backup_revert": "revert", "backup_prune": "prune", "rollback": "rollback",
     "captures_delete": "delete capture", "captures_prune": "prune captures",
     "captures_annotate": "annotate capture",
@@ -196,6 +199,7 @@ _TYPE_LABELS: dict[str, str] = {
     "references": "refs", "refactor_check": "refactor", "logbook": "logbook",
     "automation_trace": "trace", "service_list": "list",
     "template_render": "template", "backup_list": "list", "helper_list": "list",
+    "marketplace_list": "list",
 }
 
 

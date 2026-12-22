@@ -86,7 +86,8 @@ almost all HA breakage is integration-level and touches none of it.
 | `config_entries/get` | `haops_device_remove` (per-entry `supports_remove_device`) |
 | `config_entries/flow/progress` | `haops_integration_flow_start` (duplicate-flow warning), `haops_tools_check` |
 | `lovelace/config`, `lovelace/config/save` | dashboard read/write |
-| `lovelace/dashboards/list`, `lovelace/resources` | `haops_dashboard_list`, `_resources` |
+| `lovelace/dashboards/list`, `lovelace/resources` | `haops_dashboard_list`, `_resources` (resources: WS first, the file lags 10 s) |
+| `marketplace/repository/uninstall` (2026.12+) | `haops_marketplace_uninstall` |
 | `trace/get`, `trace/list` | `haops_automation_trace` |
 | `zha/devices`, `zha/groups` | `haops_ws_command` allowlist |
 | `zha/devices/reconfigure` | `haops_zha_reconfigure_device` |
@@ -169,7 +170,9 @@ Two facts to re-check if container tools ever break:
 
 `core.entity_registry` · `core.device_registry` · `core.area_registry` ·
 `core.floor_registry` · `core.config_entries` · `lovelace` · `lovelace.<id>` ·
-`lovelace_resources` · `auth` · `auth_provider.homeassistant`
+`lovelace_resources` · `auth` · `auth_provider.homeassistant` ·
+`marketplace.repositories` (2026.12+; `data` is keyed by repository id; `installed`,
+`category`, `directory`/`domain` give the install path)
 
 ### Recorder tables
 

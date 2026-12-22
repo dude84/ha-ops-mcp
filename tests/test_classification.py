@@ -106,6 +106,7 @@ class TestRegistryCoverage:
         import ha_ops_mcp.tools.entity  # noqa: F401
         import ha_ops_mcp.tools.ergonomics  # noqa: F401
         import ha_ops_mcp.tools.helper  # noqa: F401
+        import ha_ops_mcp.tools.marketplace  # noqa: F401
         import ha_ops_mcp.tools.refs  # noqa: F401
         import ha_ops_mcp.tools.registry  # noqa: F401
         import ha_ops_mcp.tools.rollback  # noqa: F401

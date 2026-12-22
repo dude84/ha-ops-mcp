@@ -126,7 +126,7 @@ async def haops_backup_revert(
 
     return {
         "error": f"Revert not supported for backup type '{entry.type}'. "
-        "DB and entity backups require manual restoration."
+        "DB, entity and files (tar.gz) backups require manual restoration."
     }
 
 

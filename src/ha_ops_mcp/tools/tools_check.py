@@ -867,6 +867,31 @@ async def _check_helpers(ctx: HaOpsContext) -> dict[str, Any]:
     }
 
 
+async def _check_marketplace(ctx: HaOpsContext) -> dict[str, Any]:
+    """Probe the Marketplace store read by haops_marketplace_*.
+
+    ``skip`` when .storage/marketplace.repositories is absent (HA before
+    2026.12, or Marketplace never loaded). Read-only; uninstall is not probed.
+    """
+    from ha_ops_mcp.tools.marketplace import _load
+
+    tools_affected = ["haops_marketplace_list", "haops_marketplace_uninstall"]
+    repos = _load(ctx)
+    if repos is None:
+        return {
+            "status": "skip",
+            "tools_affected": tools_affected,
+            "tests": {"store": {"ok": False, "note": "no marketplace store"}},
+        }
+    installed = sum(1 for r in repos.values() if isinstance(r, dict) and r.get("installed"))
+    ok = bool(repos)
+    return {
+        "status": "pass" if ok else "fail",
+        "tools_affected": tools_affected,
+        "tests": {"store": {"ok": ok, "repositories": len(repos), "installed": installed}},
+    }
+
+
 async def _check_esphome(ctx: HaOpsContext) -> dict[str, Any]:
     """Probe the ESPHome node inventory and the builder container.
 
@@ -1078,7 +1103,7 @@ async def _check_config_flow(ctx: HaOpsContext) -> dict[str, Any]:
         "haops_* tools are functional. "
         "Groups tested: REST API, WebSocket, Database, Filesystem, "
         "Registries, Config flow, Supervisor API, Shell execution, Docker, "
-        "ESPHome, References, Debugger, Helpers, Zigbee, UI, Users. "
+        "ESPHome, References, Debugger, Helpers, Marketplace, Zigbee, UI, Users. "
         "Read-only, no parameters. For configuration/connectivity issues, "
         "use haops_self_check instead."
     ),
@@ -1099,6 +1124,7 @@ async def haops_tools_check(ctx: HaOpsContext) -> dict[str, Any]:
     results["refs"] = await _check_refs(ctx)
     results["debugger"] = await _check_debugger(ctx)
     results["helpers"] = await _check_helpers(ctx)
+    results["marketplace"] = await _check_marketplace(ctx)
     results["zigbee"] = await _check_zigbee(ctx)
     results["ui"] = await _check_ui(ctx)
     results["user"] = await _check_user(ctx)

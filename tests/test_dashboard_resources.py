@@ -18,7 +18,8 @@ def _seed_resources(config_root: Path, items: list[dict]) -> None:
 
 
 @pytest.mark.asyncio
-async def test_filesystem_tier_returns_resources(ctx):
+async def test_filesystem_fallback_when_ws_down(ctx, mock_ws):
+    mock_ws.send_command.side_effect = WebSocketError("WS down")
     config_root = Path(ctx.config.filesystem.config_root)
     _seed_resources(config_root, [
         {
@@ -42,8 +43,11 @@ async def test_filesystem_tier_returns_resources(ctx):
 
 
 @pytest.mark.asyncio
-async def test_websocket_fallback_when_file_missing(ctx, mock_ws):
-    """When the storage file is absent, fall back to WS lovelace/resources."""
+async def test_websocket_is_primary_over_stale_file(ctx, mock_ws):
+    """WS wins even when the file exists: HA saves the file 10 s late."""
+    _seed_resources(Path(ctx.config.filesystem.config_root), [
+        {"id": "res_deleted", "url": "/local/deleted.js", "type": "module"},
+    ])
     mock_ws.send_command.return_value = [
         {
             "id": "res_x",
@@ -90,11 +94,15 @@ async def test_dashboard_usage_cross_link(ctx, mock_ws):
     ]
     (storage / "lovelace").write_text(json.dumps(lovelace))
 
-    # WS dashboards/list returns no extra dashboards (only default exists)
-    mock_ws.send_command.return_value = []
+    # WS: live resources; dashboards/list returns no extra dashboards
+    async def _ws(cmd, **_):
+        if cmd == "lovelace/resources":
+            return [{"id": "res_button", "url": "/local/button-card.js", "type": "module"}]
+        return []
+    mock_ws.send_command.side_effect = _ws
 
     result = await haops_dashboard_resources(ctx, include_dashboard_usage=True)
-    assert result["source"] == "filesystem"
+    assert result["source"] == "websocket"
 
     by_url = {r["url"]: r for r in result["resources"]}
 
@@ -109,13 +117,11 @@ async def test_dashboard_usage_cross_link(ctx, mock_ws):
 
 @pytest.mark.asyncio
 async def test_include_dashboard_usage_false_skips_scan(ctx, mock_ws):
-    """When include_dashboard_usage=False, no WS dashboards/list call."""
-    config_root = Path(ctx.config.filesystem.config_root)
-    _seed_resources(config_root, [
+    """When include_dashboard_usage=False, only lovelace/resources is sent."""
+    mock_ws.send_command.return_value = [
         {"id": "r1", "url": "/local/x.js", "type": "module"},
-    ])
+    ]
 
     result = await haops_dashboard_resources(ctx, include_dashboard_usage=False)
     assert result["count"] == 1
-    # WS shouldn't have been called at all
-    mock_ws.send_command.assert_not_called()
+    mock_ws.send_command.assert_called_once_with("lovelace/resources")

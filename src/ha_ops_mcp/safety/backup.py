@@ -13,6 +13,7 @@ append-only. Manual prune is exposed via `haops_backup_prune`.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -103,6 +104,30 @@ class BackupManager:
         entry = self._make_entry(
             type="config",
             source=str(source_path),
+            backup_path=str(dest),
+            operation=operation,
+            size_bytes=dest.stat().st_size,
+        )
+        await self._append_manifest(entry)
+        self._prune_after_write()
+        return entry
+
+    async def backup_tree(self, source_dir: Path, operation: str) -> BackupEntry:
+        """Archive a directory to backups/files/<name>.<ts>.tar.gz (manual restore)."""
+        ts = _backup_stamp()
+        files_dir = self._dir / "files"
+        files_dir.mkdir(parents=True, exist_ok=True)
+        archive = await asyncio.to_thread(
+            shutil.make_archive,
+            str(files_dir / f"{source_dir.name}.{ts}"),
+            "gztar",
+            root_dir=source_dir.parent,
+            base_dir=source_dir.name,
+        )
+        dest = Path(archive)
+        entry = self._make_entry(
+            type="files",
+            source=str(source_dir),
             backup_path=str(dest),
             operation=operation,
             size_bytes=dest.stat().st_size,

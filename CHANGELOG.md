@@ -1,3 +1,25 @@
+## 0.66.14
+
+**Fixed: `haops_dashboard_resources` showed resources that were already gone.**
+HA saves the resource list to `.storage/lovelace_resources` about 10 s after a
+change (`SAVE_DELAY` in `helpers/collection.py`). The tool read that file
+first, so right after a resource was added or deleted it reported the old
+list. Seen on Poland, where a deleted resource was still listed. It now reads
+HA's live list over WebSocket first, and uses the file only when WebSocket
+is unavailable (`source: "filesystem"` in the result).
+
+**Added: `haops_marketplace_list` and `haops_marketplace_uninstall`** for
+HA 2026.12's built-in Marketplace, the successor to HACS. `_list` reads
+`.storage/marketplace.repositories` and returns installed cards, integrations,
+themes and templates with their versions and install paths. `_uninstall`
+removes one in two steps (preview, then confirm) through the Marketplace's
+own WebSocket command, which deletes the files and the dashboard resource
+together. Before sending, it archives the install folder to
+`backups/files/*.tar.gz`. Deleting the files by hand, the only option before
+this, leaves the Marketplace still listing the card as installed.
+`haops_tools_check` has a new `marketplace` group, which reports `skip`
+before HA 2026.12.
+
 ## 0.66.13
 
 **Fixed: dashboard edits failed to save when given the storage name.**
