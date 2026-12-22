@@ -291,6 +291,27 @@ async def _get_dashboard_config(
         return None
 
 
+async def _canonical_url_path(ctx: HaOpsContext, dashboard_id: str) -> str:
+    """Map a storage key (``new_dashboard``) back to its url_path (``new-dashboard``).
+
+    Tier-1 reads accept either form, but ``lovelace/config/save`` only knows
+    the url_path, so previews must lock in the real one before minting a token.
+    """
+    if dashboard_id == "lovelace" or "_" not in dashboard_id:
+        return dashboard_id
+    try:
+        dashboards = await ctx.ws.send_command("lovelace/dashboards/list")
+    except WebSocketError:
+        return dashboard_id
+    if not isinstance(dashboards, list):
+        return dashboard_id
+    paths = [d.get("url_path", "") for d in dashboards if isinstance(d, dict)]
+    if dashboard_id in paths:
+        return dashboard_id
+    matches = [p for p in paths if p.replace("-", "_") == dashboard_id]
+    return matches[0] if len(matches) == 1 else dashboard_id
+
+
 @registry.tool(
     name="haops_dashboard_list",
     description=(
@@ -740,6 +761,7 @@ async def haops_dashboard_diff(
     if new_config is not None and new_view is not None:
         return {"error": "Specify either new_config OR new_view, not both"}
 
+    dashboard_id = await _canonical_url_path(ctx, dashboard_id)
     old_config = await _get_dashboard_config(ctx, dashboard_id)
     if old_config is None:
         old_config = {}
@@ -902,6 +924,7 @@ async def haops_dashboard_patch(
             ),
         }
 
+    dashboard_id = await _canonical_url_path(ctx, dashboard_id)
     old_config = await _get_dashboard_config(ctx, dashboard_id)
     if old_config is None:
         return {

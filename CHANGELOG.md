@@ -1,3 +1,13 @@
+## 0.66.13
+
+**Fixed: dashboard edits failed to save when given the storage name.**
+`haops_dashboard_diff` and `haops_dashboard_patch` read dashboards from
+`.storage/lovelace.<key>`, where HA turns `-` into `_`, so the storage name
+(`new_dashboard`) previewed fine. The save then went to HA under that name and
+failed with "Unknown config specified: new_dashboard", because HA only knows
+the url_path (`new-dashboard`). Previews now look up the real url_path before
+issuing the token.
+
 ## 0.66.12
 
 **Fixed: the first database query after a quiet spell failed.** MariaDB closes

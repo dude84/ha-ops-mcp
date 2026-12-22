@@ -575,3 +575,27 @@ async def test_dashboard_concurrent_double_apply_one_wins(
     # The winner's config is what survives on disk
     final = json.loads(storage_file.read_text())["data"]["config"]
     assert final["title"] in ("Session A", "Session B")
+
+
+@pytest.mark.asyncio
+async def test_dashboard_patch_storage_key_saves_to_url_path(ctx, config_dir):
+    """Passing the storage key ('new_dashboard') must save to the url_path
+    ('new-dashboard'); HA rejects the storage key with 'Unknown config'."""
+    storage = config_dir / ".storage"
+    (storage / "lovelace.new_dashboard").write_text(json.dumps({
+        "version": 1,
+        "data": {"config": {"title": "New", "views": []}},
+    }))
+    ctx.ws.send_command = AsyncMock(return_value=[{"url_path": "new-dashboard"}])
+    result = await haops_dashboard_patch(
+        ctx,
+        dashboard_id="new_dashboard",
+        patch=[{"op": "replace", "path": "/title", "value": "Renamed"}],
+    )
+    assert "token" in result
+
+    ctx.ws.send_command = AsyncMock(return_value={})
+    apply_result = await haops_dashboard_apply(ctx, token=result["token"])
+    assert apply_result["success"] is True
+    assert apply_result["dashboard_id"] == "new-dashboard"
+    assert ctx.ws.send_command.await_args.kwargs["url_path"] == "new-dashboard"
