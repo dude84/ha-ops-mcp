@@ -28,6 +28,7 @@ Every release is verified against a live instance with `haops_tools_check` — 1
 
 | ha-ops-mcp | HA Core | DB schema | Result |
 |---|---|---|---|
+| 0.66.12 | 2026.12.3 | 53 | 16/16 groups pass, both instances |
 | 0.66.11 | 2026.12.2 | 53 | 16/16 groups pass, both instances |
 | 0.66.10 | 2026.12.2 | 53 | 16/16 groups pass, both instances |
 | 0.66.9 | 2026.12.0 | 53 | 16/16 groups pass, both instances |

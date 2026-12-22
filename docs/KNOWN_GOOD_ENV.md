@@ -15,6 +15,25 @@ versions and tying the row to the current git tag. **Keep old rows** — the his
 
 ## Baselines
 
+### `v0.66.12` — verified 2026-12-22 (**Singapore and Poland HA** — HA 2026.12.3)
+
+Server side: HA Core **2026.12.3** on both, Supervisor **2026.12.4**, HAOS **18.4** amd64, MariaDB
+**11.8.9** schema **53** on both. Client side: macOS **27.2.1**, iTerm2 **3.7.10**, Bun **1.3.14**,
+Node **v26.15.0**, Claude Code **2.1.354** (read from `~/.local/bin/claude`). Transport
+streamable-http + static Bearer token, raw-IP URL.
+
+- **Both boxes** (2026-12-22):
+  - `haops_self_check` → `overall: ok`, `ha_ops_version: 0.66.12`.
+  - `haops_tools_check` → **`all_pass`, 16/16 groups, 0 broken tools**, `in_window: true`.
+- Scale: Singapore has 2075 states, 3218 entities, 256 devices, 112 config entries and 3,857,346
+  `states` rows. Poland has 1030 states, 1327 entities, 146 devices, 48 config entries and
+  3,239,946 `states` rows.
+- Deltas since the last baseline: HA Core 2026.12.2 → **2026.12.3**, ha-ops-mcp 0.66.11 →
+  **0.66.12**, Claude Code 2.1.353 → **2.1.354**.
+- Known issue on this build: `haops_dashboard_diff`/`_patch` accept the storage key
+  (`new_dashboard`) for reads, but the token then fails to save ("Unknown config specified").
+  Use the url_path (`new-dashboard`). Fixed in 0.66.13.
+
 ### `v0.66.11` — verified 2026-12-22 (**Singapore and Poland HA** — HA 2026.12.2)
 
 Server side: HA Core **2026.12.2** on both, Supervisor **2026.12.4**, HAOS **18.4** amd64, MariaDB

@@ -21,7 +21,7 @@ server logs a warning at startup when the live instance falls outside the window
 | **Oldest supported** | **2026.6** |
 | **Newest verified** | **2026.12** |
 | Verified how | `haops_tools_check` → `all_pass`, 16/16 groups, 0 broken tools |
-| Verified on | Singapore HA, 2026-10-12, addon v0.66.0 → certified as v0.66.1; re-confirmed on Singapore **and** Poland at HA 2026.10.2 with v0.66.3, 2026-10-17, at HA 2026.10.3 with v0.66.4, 2026-10-24, at HA 2026.10.4 with v0.66.4, 2026-10-25, and with v0.66.5, 2026-10-26; HA 2026.11.1 (Singapore) and 2026.11.0 (Poland) with v0.66.7, 2026-11-11; HA 2026.11.3 (Singapore) and 2026.11.2 (Poland) with v0.66.8, 2026-11-24; HA 2026.12.0 on both with v0.66.8 → certified as v0.66.9, 2026-12-05; HA 2026.12.2 on both with v0.66.10, 2026-12-14, and with v0.66.11, 2026-12-22 |
+| Verified on | Singapore HA, 2026-10-12, addon v0.66.0 → certified as v0.66.1; re-confirmed on Singapore **and** Poland at HA 2026.10.2 with v0.66.3, 2026-10-17, at HA 2026.10.3 with v0.66.4, 2026-10-24, at HA 2026.10.4 with v0.66.4, 2026-10-25, and with v0.66.5, 2026-10-26; HA 2026.11.1 (Singapore) and 2026.11.0 (Poland) with v0.66.7, 2026-11-11; HA 2026.11.3 (Singapore) and 2026.11.2 (Poland) with v0.66.8, 2026-11-24; HA 2026.12.0 on both with v0.66.8 → certified as v0.66.9, 2026-12-05; HA 2026.12.2 on both with v0.66.10, 2026-12-14, and with v0.66.11, 2026-12-22; HA 2026.12.3 on both with v0.66.12, 2026-12-22 |
 
 "Newest verified" goes stale by design — HA ships on the first Wednesday of every month. A newer
 HA is **not** a known failure; it means nobody has run the suite yet. The startup warning says
@@ -31,6 +31,7 @@ exactly that.
 
 | ha-ops-mcp | HA Core | DB schema | Result | Date |
 |---|---|---|---|---|
+| 0.66.12 | 2026.12.3 | 53 | 16/16 pass, Singapore and Poland; HA patch bump, no surface change | 2026-12-22 |
 | 0.66.11 | 2026.12.2 | 53 | 16/16 pass, Singapore and Poland; `zigbee_info` reads `zigbee_devices_v17` | 2026-12-22 |
 | 0.66.10 | 2026.12.2 | 53 | 16/16 pass, Singapore and Poland; HA patch bump, no surface change (`zigbee.db` still `*_v17`) | 2026-12-14 |
 | 0.66.8 → 0.66.9 | 2026.12.0 | 53 | 16/16 pass, Singapore and Poland; `.storage` formats unchanged (entity registry 1.24, device registry 3.4 incl. `child_devices`, config entries 1.5, area registry 1.9); `zigbee.db` now `*_v17`. 0.66.9 also stops trusting the `X-Ingress-Path` header for sidebar auth (deprecated in 2026.12, and forgeable) | 2026-12-05 |
