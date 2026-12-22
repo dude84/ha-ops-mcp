@@ -15,6 +15,24 @@ versions and tying the row to the current git tag. **Keep old rows** — the his
 
 ## Baselines
 
+### `v0.66.13` — verified 2026-12-22 (**Singapore and Poland HA** — HA 2026.12.3)
+
+Server side: HA Core **2026.12.3** on both, Supervisor **2026.12.4**, HAOS **18.4** amd64, MariaDB
+**11.8.9** schema **53** on both. Client side: macOS **27.2.1**, iTerm2 **3.7.10**, Bun **1.3.14**,
+Node **v26.15.0**, Claude Code **2.1.355** (read from `~/.local/bin/claude`). Transport
+streamable-http + static Bearer token, raw-IP URL.
+
+- **Singapore**: `haops_self_check` → `overall: ok`, `ha_ops_version: 0.66.13`;
+  `haops_tools_check` → **`all_pass`, 16/16 groups, 0 broken tools**, `in_window: true`.
+- **Poland**: `haops_self_check` → `overall: ok`, `ha_ops_version: 0.66.13` (also after a Core
+  restart). `haops_tools_check` not rerun on this build.
+- Scale: Singapore has 2060 states, 3205 entities, 255 devices, 112 config entries and 3,870,296
+  `states` rows.
+- Deltas since the last baseline: ha-ops-mcp 0.66.12 → **0.66.13**, Claude Code 2.1.354 →
+  **2.1.355**.
+- Not yet exercised live: the 0.66.13 storage-key → url_path lookup in `haops_dashboard_diff`/`_patch`
+  (every call since passed the url_path directly).
+
 ### `v0.66.12` — verified 2026-12-22 (**Singapore and Poland HA** — HA 2026.12.3)
 
 Server side: HA Core **2026.12.3** on both, Supervisor **2026.12.4**, HAOS **18.4** amd64, MariaDB
