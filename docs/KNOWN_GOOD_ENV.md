@@ -15,6 +15,18 @@ versions and tying the row to the current git tag. **Keep old rows** — the his
 
 ## Baselines
 
+### `v0.66.15` — verified 2026-12-22 (**Singapore and Poland HA** — HA 2026.12.3)
+
+Same stack as the 0.66.14 row below (HA 2026.12.3, Supervisor 2026.12.4, HAOS 18.4, MariaDB 11.8.9
+schema 53; macOS 27.2.1, iTerm2 3.7.10, Bun 1.3.14, Node v26.15.0, Claude Code 2.1.355).
+
+- **Singapore** and **Poland**: `haops_self_check` → `overall: ok`, `ha_ops_version: 0.66.15`;
+  `haops_tools_check` → **`all_pass`, 17/17 groups** on both (marketplace: SG 24, PL 16 installed).
+- `haops_marketplace_list(query="theme")` on PL still gives `local_path: null` for all 3 themes, as
+  expected: they store neither `directory` nor `file_name`. The new `file_name` fallback is covered
+  by tests only; no live theme has the field.
+- Deltas since the last baseline: ha-ops-mcp 0.66.14 → **0.66.15**.
+
 ### `v0.66.14` — verified 2026-12-22 (**Singapore and Poland HA** — HA 2026.12.3)
 
 Server side: HA Core **2026.12.3** on both, Supervisor **2026.12.4**, HAOS **18.4** amd64, MariaDB
